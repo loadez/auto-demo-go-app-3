@@ -1,5 +1,5 @@
 version: v1.0
-name: output pipeline test
+name: output pipeline test mixed
 agent:
   machine:
     type: s1-output-pipeline-test
@@ -7,16 +7,10 @@ blocks:
   - name: output
     task:
       jobs:
-        - name: medium-12mb
+        - name: mixed-3mb
           commands:
-            - date +%s.%N
-            - seq 1 130000 | sed 's/$/ abcdefghijklmnopqrstuvwxyz0123456789abcdefghijklmnopqrstuvwxyz0123456789abcdefghijkl/'
-            - date +%s.%N
+            - for i in $(seq 1 20000); do printf 'linea %d \xc3\xa1 \xe2\x9c\x93 \xe6\x97\xa5\xe6\x9c\xac \xf0\x9f\x9a\x80\r\n\n' $i; done
+            - seq 1 30000 | sed 's/$/ abcdefghijklmnopqrstuvwxyz0123456789abcdefghijklmnopqrstuvwxyz0123456789abcdefghijkl/'
         - name: trickle
           commands:
             - for i in $(seq 1 30); do echo "tick $i $(date +%s.%N)"; sleep 1; done
-        - name: big-300mb
-          commands:
-            - date +%s.%N
-            - seq 1 3000000 | sed 's/$/ abcdefghijklmnopqrstuvwxyz0123456789abcdefghijklmnopqrstuvwxyz0123456789abcdefghijkl/'
-            - date +%s.%N
