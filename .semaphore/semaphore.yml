@@ -1,16 +1,22 @@
 version: v1.0
-name: Test Pipeline
+name: output pipeline test
 agent:
   machine:
-    type: f1-standard-2
-    os_image: ubuntu2204
+    type: s1-output-pipeline-test
 blocks:
-  - name: Hello
+  - name: output
     task:
-      secrets:
-        - name: test-missing-secret
       jobs:
-        - name: World
+        - name: medium-12mb
           commands:
-            - echo "Hello World"
-            - echo "dev=$dev"
+            - date +%s.%N
+            - seq 1 130000 | sed 's/$/ abcdefghijklmnopqrstuvwxyz0123456789abcdefghijklmnopqrstuvwxyz0123456789abcdefghijkl/'
+            - date +%s.%N
+        - name: trickle
+          commands:
+            - for i in $(seq 1 30); do echo "tick $i $(date +%s.%N)"; sleep 1; done
+        - name: big-300mb
+          commands:
+            - date +%s.%N
+            - seq 1 3000000 | sed 's/$/ abcdefghijklmnopqrstuvwxyz0123456789abcdefghijklmnopqrstuvwxyz0123456789abcdefghijkl/'
+            - date +%s.%N
